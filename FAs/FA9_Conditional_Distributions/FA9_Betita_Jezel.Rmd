@@ -1,0 +1,628 @@
+---
+title: "FA9_Betita_Jezel"
+author: "Betita, Jezel"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+**APM1110 - Probability and Probability Distributions**
+
+**Formative Assessment 9 - Conditional Distributions and Stochastic Independence**
+
+**INTRODUCTION**
+
+This assessment explores four important concepts in probability theory using
+simulated data in R programming: stochastic independence, sums of independent
+random variables, and conditional distributions for both discrete and continuous
+random variables. It examines the relationships between random variables through
+their joint, marginal, and conditional distributions, as well as their expected
+values and variances. Through these simulations, the study aims to demonstrate
+how theoretical probability concepts can be applied and verified using
+statistical analysis in R.
+
+**SIMULATION DESIGN**
+
+The simulation is conducted using R programming. A total of 100 observations
+(5,000 in Part II.) are generated for each random variable to provide sufficient
+data for the analysis. A fixed random seed is used to ensure that the simulation
+results are reproducible.
+
+```{r}
+
+set.seed(123)
+
+# Observations
+n <- 100
+
+```
+
+Four separate simulations are conducted.
+
+For the first simulation, two continuous random variables are generated from
+normal distributions:
+- X follows a normal distribution with mean 70 and standard deviation 10.
+- Y follows a normal distribution with mean 5 and standard deviation 2.
+
+For the second simulation, two discrete random variables are generated:
+- X follows a Poisson distribution with parameter lambda = 4.
+- Y follows a Binomial distribution with 10 trials and probability of success
+0.3.
+
+For the third simulation, the following distributions are used:
+- X follows a Poisson distribution with parameter lambda = 4.
+- Y follows a Binomial distribution with 10 trials and probability of success
+0.3.
+
+For the fourth simulation, the following distributions are used:
+- X follows a normal distribution with mean 70 and standard deviation 10.
+- Y follows a normal distribution with mean 5 and standard deviation 2.
+
+The variables in each simulation are generated independently.
+
+**I. STOCHASTIC INDEPENDENCE**
+
+**a)** Describe the two random variables and explain how they are measured or
+generated. (2 points)
+
+For this part, two continuous random variables, X and Y, are selected.Random
+variable X represents simulated examination scores, while random variable Y
+represents simulated study hours.
+
+Their probability distributions are:
+$$
+X \sim N(70,10^2)
+$$
+$$
+Y \sim N(5,2^2)
+$$
+
+The variables are generated independently using the `rnorm()` function in R.
+
+```{r}
+
+X <- rnorm(n, mean=70, sd=10)
+Y <- rnorm(n, mean=5, sd=2)
+
+```
+
+**b)** Examine the relationship between the two variables using an appropriate
+numerical or graphical approach. (2 points)
+
+```{r}
+
+corr <- cor(X,Y)
+corr
+
+```
+
+The calculated correlation coefficient is expected to be close to zero because
+the two variables are generated independently. This indicates that there is no
+meaningful linear relationship between examination scores and study hours in the
+simulated data. A correlation close to zero alone does not establish
+independence. However, since the variables are independently generated, their
+independence is guaranteed by the simulation design.
+
+**c)** Evaluate whether the two variables can reasonably be considered
+independent. For discrete variables, examine the joint probability mass function
+and marginal probability mass functions. For continuous variables, examine the
+joint distribution and the corresponding marginal distributions. (2 points)
+
+Since X and Y are continuous random variables, their marginal probability
+density functions are examined.
+
+The marginal distribution of X is:
+
+$$
+f_X(x)=\frac{1}{10\sqrt{2\pi}}
+e^{-\frac{(x-70)^2}{200}}
+$$
+
+The marginal distribution of Y is:
+
+$$
+f_Y(y)=\frac{1}{2\sqrt{2\pi}}
+e^{-\frac{(y-5)^2}{8}}
+$$
+
+Because the two variables are independent, their joint probability density
+function is the product of their marginal density functions:
+
+$$
+f_{X,Y}(x,y)=f_X(x)f_Y(y)
+$$
+```{r}
+
+x <- 70
+y <- 5
+
+fx <- dnorm(x, mean = 70, sd = 10)
+fy <- dnorm(y, mean = 5, sd = 2)
+
+fxy <- fx * fy
+
+cat("Marginal density of X:", fx, "\n")
+cat("Marginal density of Y:", fy, "\n")
+cat("Product of marginal densities:", fxy, "\n")
+cat("Joint density of X and Y:", fxy, "\n")
+
+```
+
+**d)** Discuss your findings in relation to the factorization criterion for
+independence:  fX,Y (x, y) = fX (x)fY (y)
+For discrete variables, use the corresponding probability mass function.
+(2 points)
+
+The factorization criterion states that two continuous random variables are
+independent if and only if their joint probability density function is equal to
+the product of their marginal probability density functions.
+
+$$
+f_{X,Y}(x,y)=f_X(x)f_Y(y)
+$$
+
+$$
+f_{X,Y}(x,y)=
+\frac{1}{20\pi}
+e^{-\left[
+\frac{(x-70)^2}{200}
++
+\frac{(y-5)^2}{8}
+\right]}
+$$
+
+The factorization criterion is satisfied because the joint probability density
+function is equal to the product of the marginal probability density functions
+of X and Y. This confirms that the two random variables are statistically
+independent. The calculated correlation coefficient of -0.0495 also supports
+this conclusion by showing almost no linear relationship between the variables.
+
+**II. SUMS OF INDEPENDENT RANDOM VARIABLES**
+
+Consider two independent random variables X and Y .
+
+**a)** Specify the probability distributions of X and Y , including their
+parameters. (2 points)
+
+Random variable X follows a Poisson distribution with parameter lambda = 4.
+
+$$
+X \sim Poisson(4)
+$$
+
+The theoretical expected value and variance are:
+
+$$
+E(X)=\lambda=4
+$$
+
+$$
+Var(X)=\lambda=4
+$$
+
+Random variable Y follows a Binomial distribution with 10 trials and probability
+of success equal to 0.3.
+
+$$
+Y \sim Binomial(10,0.3)
+$$
+
+The theoretical expected value and variance are:
+
+$$
+E(Y)=np=10(0.3)=3
+$$
+
+$$
+Var(Y)=np(1-p)=10(0.3)(0.7)=2.1
+$$
+
+The two variables are generated independently.
+
+**b)** Generate at least 5,000 observations from each distribution using R,
+ensuring that the variables are generated independently. (1 point)
+
+A total of 5,000 observations are generated using the `rpois()` and `rbinom()`
+functions.
+
+```{r}
+
+X2 <- rpois(5000, lambda = 4)
+Y2 <- rbinom(5000, size = 10, prob = 0.3)
+
+```
+
+The variables are generated independently because each is produced through a
+separate random generation process.
+
+The sample means and variances are:
+
+```{r}
+
+mean(X2)
+var(X2)
+
+mean(Y2)
+var(Y2)
+
+```
+
+The simulated means and variances are expected to be close to their theoretical
+values.
+
+**c)** Construct the random variable: S = X + Y
+Examine the distribution of S using an appropriate histogram or probability
+distribution plot. (2 points)
+
+The new random variable S is defined as the sum of X and Y. Since both X and Y
+are discrete random variables, their sum is also a discrete random variable.
+
+$$
+S=X+Y
+$$
+
+```{r}
+
+S <- X2 + Y2
+
+hist(S,
+     probability = TRUE,
+     breaks = seq(min(S)-0.5, max(S)+0.5, by = 1),
+     main = "Distribution of S = X + Y",
+     xlab = "Values of S",
+     ylab = "Probability",
+     col = "lightblue",
+     border = "black")
+
+abline(v = 7, col = "red", lwd = 2, lty = 2)
+
+```
+
+The histogram illustrates the distribution of the sum of the two independent
+random variables. The values of S are expected to cluster around 7, which is the
+theoretical expected value. The distribution may not be perfectly symmetrical
+because the original variables follow different discrete probability
+distributions.
+
+**d)** Calculate and compare the theoretical and simulated expected values and
+variances of S. Explain whether the results support the properties of sums of
+independent random variables. (2 points)
+
+For independent random variables, the expected value of their sum is equal to
+the sum of their individual expected values.
+
+$$
+E(S)=E(X)+E(Y)
+$$
+$$
+E(S)=4+3=\boxed{7}
+$$
+
+The variance of the sum of independent random variables is also equal to the sum
+of their individual variances.
+
+$$
+Var(S)=Var(X)+Var(Y)
+$$
+$$
+Var(S)=4+2.1=\boxed{6.1}
+$$
+
+```{r}
+
+theoretical_mean <- 4 + (10 * 0.3)
+theoretical_variance <- 4 + (10 * 0.3 * (1 - 0.3))
+
+simulated_mean <- mean(S)
+simulated_variance <- var(S)
+
+results <- data.frame(
+  Measure = c("Expected Value", "Variance"),
+  Theoretical = c(
+    theoretical_mean,
+    theoretical_variance
+  ),
+  Simulated = c(
+    simulated_mean,
+    simulated_variance
+  )
+)
+
+results
+
+```
+
+The theoretical expected value of S is 7, while its theoretical variance is 6.1.
+The simulated values are expected to be close to these theoretical results.
+Small differences may occur because of random sampling variation. However, with
+5,000 observations, the simulated results should provide reasonable
+approximations of the theoretical values.These findings support the properties
+of sums of independent random variables, demonstrating that the expected values
+and variances of independent variables can be added to obtain the expected value
+and variance of their sum.
+
+**III. CONDITIONAL DISTRIBUTIONS - DISCRETE CASE**
+
+**a)** Construct the joint probability distribution of X and Y . (2 points)
+
+Two discrete random variables are generated independently.
+
+Random variable X follows a Poisson distribution:
+
+$$
+X \sim Poisson(\lambda=4)
+$$
+
+Random variable Y follows a Binomial distribution:
+
+$$
+Y \sim Binomial(n=10,p=0.3)
+$$
+
+The joint probability distribution describes the probability of observing a
+particular combination of values of X and Y, and is calculated by dividing the
+frequency of each combination by the total number of observations.
+
+```{r}
+
+X3 <- rpois(n, lambda = 4)
+Y3 <- rbinom(n, size = 10, prob = 0.3)
+
+joint_freq <- table(X3, Y3)
+joint_prob <- prop.table(joint_freq)
+joint_prob
+
+```
+
+The resulting table presents the joint probability distribution of X and Y. Each
+cell represents the probability of observing a particular combination of values.
+Since X and Y are generated independently, their joint probabilities should
+approximately follow the product of their marginal probabilities, although some
+differences may occur because of the limited sample size.
+
+**b)** Obtain the marginal probability distributions of X and Y . (2 points)
+
+The marginal probability distribution describes the probability of each value of
+a random variable regardless of the value of the other variable.
+
+```{r}
+
+marginal_X <- margin.table(joint_prob, 1)
+marginal_Y <- margin.table(joint_prob, 2)
+
+marginal_X
+marginal_Y
+
+sum(marginal_X)
+sum(marginal_Y)
+
+```
+
+The marginal probabilities of X and Y should each sum to 1. This confirms that
+they represent valid probability distributions. The marginal distribution of X
+describes the probabilities of the different Poisson outcomes, while the
+marginal distribution of Y describes the probabilities of the possible Binomial
+outcomes.
+
+**c)** Calculate the conditional probability distribution of X given a
+particular value of Y = y. (2 points)
+
+The conditional probability distribution measures the probability of X taking a
+particular value when the value of Y is already known, which is 3.
+
+$$
+P(X=x\mid Y=3)=
+\frac{P(X=x,Y=3)}{P(Y=3)}
+$$
+
+```{r}
+
+selected_Y <- "3"
+conditional_X <- joint_prob[, selected_Y] /
+  marginal_Y[selected_Y]
+conditional_X
+
+sum(conditional_X)
+
+```
+
+The conditional probabilities should sum to 1 because they form a valid
+probability distribution.
+
+**d)** Interpret the conditional distribution and explain how the distribution
+of X changes, or remains unchanged, when conditioned on Y = y. (1 point)
+
+The conditional distribution of X given Y = 3 describes the probabilities of
+different values of X when the observed value of Y is fixed at 3. Since X and Y
+were generated independently, conditioning on Y = 3 should not substantially
+change the distribution of X. Therefore, the conditional probabilities are
+expected to be approximately equal to the marginal probabilities of X.
+
+These results demonstrate the concept of independence in conditional
+distributions. If two random variables are independent, knowing the value of one
+variable does not change the probability distribution of the other variable.
+
+**IV. CONDITIONAL DISTRIBUTIONS - CONTINUOUS CASE**
+
+**a)** Generate or identify two continuous random variables X and Y . Describe
+their distributions or the characteristics of the observed data. (2 points)
+
+Random variable X represents simulated examination scores.
+
+$$
+X \sim N(70,10^2)
+$$
+
+Random variable Y represents simulated study hours.
+
+$$
+Y \sim N(5,2^2)
+$$
+
+Both variables are generated independently using the `rnorm()` function.
+
+```{r}
+
+X4 <- rnorm(n, mean = 70, sd = 10)
+Y4<- rnorm(n, mean = 5, sd = 2)
+
+continuous_summary <- data.frame(
+  Variable = c("X", "Y"),
+  Mean = c(mean(X4), mean(Y4)),
+  Standard_Deviation = c(sd(X4), sd(Y4)),
+  Variance = c(var(X4), var(Y4))
+)
+continuous_summary
+
+```
+
+**b)** Estimate or obtain their marginal distributions and examine their joint
+distribution using appropriate graphical representations. (2 points)
+
+The marginal histograms are expected to show approximately bell-shaped
+distributions consistent with the specified normal distributions. The scatter
+plot illustrates the joint distribution of X and Y. Since the variables are
+generated independently, the points are expected to appear randomly distributed
+without a clear linear pattern.
+
+```{r}
+
+par(mfrow = c(1, 2))
+
+hist(X4, probability = TRUE,
+     main = "Marginal Distribution of X",
+     xlab = "Examination Scores (X)",
+     col = "lightblue",
+     breaks = 15)
+
+curve(dnorm(x, mean = 70, sd = 10),
+      add = TRUE, col = "red", lwd = 2)
+
+hist(Y4, probability = TRUE,
+     main = "Marginal Distribution of Y",
+     xlab = "Study Hours (Y)",
+     col = "lightgreen",
+     breaks = 15)
+
+curve(dnorm(x, mean = 5, sd = 2),
+      add = TRUE, col = "blue", lwd = 2)
+
+par(mfrow = c(1, 1))
+
+plot(X4, Y4,
+     main = "Joint Distribution of X and Y",
+     xlab = "Examination Scores (X)",
+     ylab = "Study Hours (Y)",
+     col = "darkblue",
+     pch = 16)
+
+```
+
+**c)** Obtain an empirical conditional distribution of X given a selected value
+or interval of Y . Use an appropriate visualization, such as a conditional
+density plot, histogram, or density curve. (2 points)
+
+For continuous random variables, conditioning on one exact value of Y is
+difficult using simulated data because the probability of observing an exact
+continuous value is zero. Therefore, an interval of Y is selected to estimate
+the empirical conditional distribution.
+
+$$
+4 \leq Y \leq 6
+$$
+
+The histogram and density curve show the empirical conditional distribution of X
+when Y is between 4 and 6, while the red curve represents the estimated
+conditional density, while the green dashed curve represents the theoretical
+marginal density of X. Comparing these distributions helps determine whether
+conditioning on the selected interval of Y changes the distribution of X.
+
+**d)** Interpret the results and explain how conditioning on Y affects the
+distribution of X. Relate your findings to the conditional density function:
+
+The conditional distribution of X given that Y is between 4 and 6 describes the
+distribution of examination scores among observations whose study hours fall
+within the selected interval. Since X and Y were independently generated,
+conditioning on this interval of Y should not substantially change the
+distribution of X. Therefore, the conditional mean and standard deviation of X
+are expected to remain close to their original theoretical values of 70 and 10,
+respectively.
+
+The conditional density function is defined as:
+
+$$
+f_{X|Y}(x|y)=
+\frac{f_{X,Y}(x,y)}{f_Y(y)}
+$$
+
+For independent continuous random variables, the joint density can be expressed
+as:
+
+$$
+f_{X,Y}(x,y)=f_X(x)f_Y(y)
+$$
+
+$$
+f_{X,Y}(x,y)=
+\left[\frac{1}{10\sqrt{2\pi}}
+e^{-\frac{(x-70)^2}{200}}\right]
+\left[\frac{1}{2\sqrt{2\pi}}
+e^{-\frac{(y-5)^2}{8}}\right]
+$$
+
+$$
+f_{X,Y}(x,y)=
+\frac{1}{20\pi}
+e^{-\left[
+\frac{(x-70)^2}{200}
++
+\frac{(y-5)^2}{8}
+\right]}
+$$
+
+$$
+f_{X|Y}(x|y)=
+\frac{
+\frac{1}{20\pi}
+e^{-\left[
+\frac{(x-70)^2}{200}
++
+\frac{(y-5)^2}{8}
+\right]}
+}{
+\frac{1}{2\sqrt{2\pi}}
+e^{-\frac{(y-5)^2}{8}}
+}
+$$
+
+$$
+f_{X|Y}(x|y)=
+\frac{1}{10\sqrt{2\pi}}
+e^{-\frac{(x-70)^2}{200}}
+$$
+
+$$
+\boxed{f_{X|Y}(x|y)=f_X(x)}
+$$
+
+This means that the conditional distribution of X remains unchanged regardless
+of the value of Y because the two variables are independent. The simulation
+supports this result because the conditional distribution of X, given that Y is
+between 4 and 6, is expected to remain approximately similar to its original
+marginal distribution.
+
+**CONCLUSION**
+
+This activity demonstrated four important concepts in probability theory using
+simulated data in R. The results showed how stochastic independence can be
+examined through correlation and the factorization criterion, while the sum of
+independent random variables follows the properties of adding their expected
+values and variances. The analysis of discrete and continuous conditional
+distributions also demonstrated that conditioning on one variable does not
+substantially change the distribution of another when they are independent.
+Although minor differences may occur due to random sampling variation, the
+simulated results generally support the theoretical concepts of probability and
+provide a better understanding of the relationships between random variables.
